@@ -33,7 +33,7 @@ p{margin:0;text-wrap:pretty}
 .espaco h2,.sub,.fim,.planetas strong{text-shadow:2px 2px var(--noite),-2px -2px var(--noite),2px -2px var(--noite),-2px 2px var(--noite)}
 .sub{margin-top:10px;max-width:60ch}
 .topo-acoes{display:flex;align-items:center;gap:8px}.som{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;background:none;color:var(--ouro);cursor:pointer}.som:hover{color:#fff8d6}.som[hidden]{display:none}.som .xis,.som.mudo .onda{display:none}.som.mudo .xis{display:inline}
-.jogo{display:grid;grid-template-columns:200px minmax(0,1fr) 200px;grid-template-areas:"o q r" "f f f" "p p l";gap:20px;align-items:center;margin-top:24px}
+.jogo{display:grid;grid-template-columns:200px minmax(0,1fr) 200px;grid-template-areas:"o q r" "f f f" "p p l";gap:20px;align-items:center;align-content:center;min-height:calc(100svh - 84px);margin-top:24px}
 .palco{grid-area:o;position:relative;justify-self:center}.palco .coruja{width:156px}
 .mais{position:absolute;right:-30px;top:0;font:600 72px/1 var(--px);color:var(--ouro);text-shadow:4px 4px 0 #4a2410}
 .mais:not(:empty){animation:mais .7s steps(8)}
