@@ -117,23 +117,21 @@
     const fora = [...document.body.children].filter((n) => n !== abertura && n.tagName !== 'SCRIPT');
     fora.forEach((n) => { n.inert = true; });
     el('abertura-entra').focus();
-    const entra = (semSom) => {
+    const entra = () => {
       if (!document.documentElement.classList.contains('abrir') || abertura.classList.contains('sai')) return;
       fora.forEach((n) => { n.inert = false; });
-      if (semSom && !mudo) el('j-som').click(); else preparaSom();
-      try { sessionStorage.setItem('abertura', '1'); } catch {}
+      preparaSom();
       abertura.classList.add('sai');
       const fim = () => { document.documentElement.classList.remove('abrir'); el('conteudo').focus({ preventScroll: true }); };
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) fim(); else abertura.addEventListener('animationend', fim, { once: true });
-      if (window.gtag) gtag('event', 'abertura', { som: !mudo });
+      if (window.gtag) gtag('event', 'abertura');
     };
-    el('abertura-mudo').addEventListener('click', (e) => { e.stopPropagation(); entra(true); });
-    abertura.addEventListener('click', () => entra(false));
+    abertura.addEventListener('click', entra);
     window.addEventListener('keydown', (e) => {
-      if (['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key) || e.target === el('abertura-mudo')) return;
-      if (e.key === 'Escape') { e.preventDefault(); entra(false); return; }
+      if (['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+      if (e.key === 'Escape') e.preventDefault();
       if (e.target === el('abertura-entra') && (e.key === 'Enter' || e.key === ' ')) return;
-      entra(false);
+      entra();
     });
   }
   document.addEventListener('visibilitychange', () => {

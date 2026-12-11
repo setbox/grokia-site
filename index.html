@@ -22,9 +22,9 @@
   <meta name="apple-mobile-web-app-title" content="Grokia">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Pixelify+Sans:wght@400..700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Pixelify+Sans:wght@400..700&display=swap">
   <link rel="stylesheet" href="assets/css/site.css">
-  <script>try{if(!location.hash&&!location.search&&!sessionStorage.getItem('abertura')&&localStorage.getItem('som')!=='desligado')document.documentElement.classList.add('abrir')}catch(e){}</script>
+  <script>if(!/[?&]erro=/.test(location.search))document.documentElement.classList.add('abrir')</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-84KJJ10G49"></script>
   <script>
   window.dataLayer = window.dataLayer || [];
@@ -47,7 +47,6 @@
     <img class="coruja" src="assets/images/jogo/coruja-normal.png" width="52" height="74" alt="">
     <p class="abertura-marca" aria-label="Grokia">GROK/A</p>
     <button class="bt" id="abertura-entra" type="button">Aperte para começar</button>
-    <button class="liga" id="abertura-mudo" type="button">Entrar sem som</button>
   </div>
 </div>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>

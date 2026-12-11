@@ -1,7 +1,7 @@
 *{box-sizing:border-box;font-variant-ligatures:none!important}
-:root{scrollbar-color:#2b5f6e var(--noite);--noite:#061422;--painel:#0c2238;--creme:#fff3d6;--ouro:#ffe78f;--menta:#8ff0d6;--px:"Pixelify Sans","Courier New",monospace}
+:root{--texto:"DotGothic16",system-ui,sans-serif;scrollbar-color:#2b5f6e var(--noite);--noite:#061422;--painel:#0c2238;--creme:#fff3d6;--ouro:#ffe78f;--menta:#8ff0d6;--px:"Pixelify Sans","Courier New",monospace}
 html{scroll-behavior:smooth;scroll-padding-top:84px}
-body{margin:0;background:var(--noite);color:var(--creme);font:500 19px/1.5 Nunito,system-ui,sans-serif}
+body{margin:0;background:var(--noite);color:var(--creme);font:400 19px/1.6 var(--texto);letter-spacing:.06em;font-synthesis:none}
 ::selection{background:var(--ouro);color:#2a1208}
 a{color:var(--ouro);text-underline-offset:3px}a:hover{color:#fff8d6}
 img{image-rendering:pixelated;display:block}
@@ -50,7 +50,7 @@ p{margin:0;text-wrap:pretty}
 .palpites .ok{color:var(--ouro);font-weight:800}
 .placar dl{margin:6px 0 0;padding:0}.placar .rotulo{padding:0 6px}.placar dl div{display:flex;align-items:baseline;justify-content:space-between;padding:2px 6px;font-weight:700}.placar dd{margin:0;font:600 24px/1.4 var(--px);color:var(--ouro)}
 .jogo form{grid-area:f;display:flex;gap:12px}.jogo form .bt{flex:none;white-space:nowrap}
-input:not([type=checkbox]),select{width:100%;min-width:0;min-height:56px;padding:0 16px;border:4px solid #f2c15a;border-radius:0;background:#fff8d6;color:#0c2238;font:700 19px Nunito,system-ui,sans-serif;caret-color:#b8482f}
+input:not([type=checkbox]),select{width:100%;min-width:0;min-height:56px;padding:0 16px;border:4px solid #f2c15a;border-radius:0;background:#fff8d6;color:#0c2238;font:400 19px var(--texto);caret-color:#b8482f}
 select{appearance:none;padding-right:52px;background:#fff8d6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath fill='%230c2238' d='M0 0h1v1h1v1h1v1h1v-1h1v-1h1v-1h1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z'/%3E%3C/svg%3E") right 18px center/21px 12px no-repeat}
 [aria-invalid=true]:not([type=checkbox]){border-color:#ee7058}
 input:disabled{background:#c9c6ad;border-color:#a98a4a;opacity:1}
@@ -89,7 +89,7 @@ input:disabled{background:#c9c6ad;border-color:#a98a4a;opacity:1}
 .final h2{margin:4px 0 8px;outline:0;text-shadow:4px 4px 0 #4a2410}
 .final ol{list-style:none;padding:0;display:grid;gap:8px}
 .final li{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr) 32px 40px;gap:12px;align-items:center;padding:8px 16px;background:var(--noite);border:4px solid #17354a;font:600 30px/1 var(--px);animation:entra .3s steps(4) both}
-.final li img{width:32px;height:auto}.final li strong{font-weight:600}.final li b{font:800 46px/1 Nunito,system-ui,sans-serif;text-align:right;color:var(--ouro)}.final .lugar{font:800 34px/1 Nunito,system-ui,sans-serif;color:var(--menta)}
+.final li img{width:32px;height:auto}.final li strong{font-weight:600}.final li b{font:400 46px/1 var(--texto);text-align:right;color:var(--ouro)}.final .lugar{font:400 34px/1 var(--texto);color:var(--menta)}
 .final .voce{background:var(--creme);border-color:#f7bb3c;color:#2a1208}.final .voce b,.final .voce .lugar{color:#2a1208}
 .convite{font-weight:700}.final .acoes{padding-bottom:8px;gap:12px}.final .acoes .bt{flex:1 1 auto;white-space:normal}
 @keyframes entra{0%{transform:translateX(-48px);opacity:0}}
@@ -103,7 +103,6 @@ input:disabled{background:#c9c6ad;border-color:#a98a4a;opacity:1}
 #abertura-entra{margin-top:12px;font-size:26px;min-height:64px;padding:0 20px 3px;animation:pisca 1.2s steps(1) infinite}
 #abertura-entra:focus-visible{animation:none}
 @media(max-width:560px){#abertura-entra{font-size:20px;min-height:56px;white-space:nowrap}}
-.abertura .liga{background:none;border:0;color:var(--ouro);font:700 18px Nunito,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
 @keyframes sai{to{transform:translateY(-100%)}}
 @keyframes pisca{50%{opacity:.35}}
 @keyframes flutua{50%{transform:translateY(-10px)}}
