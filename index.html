@@ -39,7 +39,7 @@
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
-<header class="topo"><a class="marca" href="/" aria-label="Grokia, início">GROK/A</a><a class="bt" href="#lista">Lista de espera</a></header>
+<header class="topo"><a class="marca" href="/" aria-label="Grokia, início">GROK/A</a><div class="topo-acoes"><button class="som" id="j-som" type="button" aria-label="Desligar som" title="Desligar som" hidden><svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M2 6h3v-1h1v-1h1v-1h2v10h-2v-1h-1v-1h-1v-1H2z"/><path class="onda" d="M11 6h1v4h-1zM13 4h1v8h-1z"/><path class="xis" d="M11 6h1v1h-1zM12 7h1v1h-1zM13 8h1v1h-1zM14 7h1v1h-1zM15 6h1v1h-1zM12 9h1v1h-1zM11 10h1v1h-1zM14 9h1v1h-1zM15 10h1v1h-1z"/></svg></button><a class="bt" href="#lista">Lista de espera</a></div></header>
 <main id="conteudo" tabindex="-1">
 <section class="abre">
   <div class="cena" aria-hidden="true"><i class="ceu"></i><i class="longe"></i><i class="perto"></i></div>
@@ -57,7 +57,7 @@
   <div class="dentro">
     <h2 id="jogar-t">Treine enquanto espera</h2>
     <p class="sub">São três perguntas contra a Bia e o Caio, que são robôs. No jogo você vai enfrentar gente de verdade.</p>
-    <button class="bt som" id="j-som" type="button" hidden>Desligar som</button>
+    <p class="sub">Grok está de olho: quem copia a pergunta ou cola a resposta perde a rodada.</p>
     <div class="jogo" id="jogo">
       <div class="palco"><img class="coruja" id="j-coruja" src="assets/images/jogo/coruja-normal.png" width="52" height="74" alt=""><span id="j-mais" class="mais" aria-hidden="true"></span><span id="j-moedas" aria-hidden="true"></span></div>
       <div class="cx pergunta" aria-live="polite"><span class="rotulo" id="j-rotulo">Grok pergunta</span><p id="j-pergunta">Pronto? Você tem 30 segundos por pergunta.</p></div>
@@ -118,6 +118,13 @@
   <p>Grokia é um produto da <a href="https://setbox.com.br">Setbox Serviços Digitais</a>.</p>
   <p><a href="/privacidade.html">Privacidade</a> <a href="mailto:contato@setbox.com.br">contato@setbox.com.br</a></p>
 </footer>
+<dialog class="cx final" id="final" aria-labelledby="final-r final-t" aria-describedby="final-m">
+  <button class="bt fecha" id="final-x" type="button" aria-label="Fechar placar">X</button>
+  <div class="veredito"><img class="coruja" id="final-coruja" src="assets/images/jogo/coruja-normal.png" width="52" height="74" alt=""><div><span class="rotulo" id="final-r">Placar final</span><h2 id="final-t" tabindex="-1"></h2><p id="final-m"></p></div></div>
+  <ol id="final-lista"></ol>
+  <p class="convite">Na estreia, os rivais serão pessoas de verdade.</p>
+  <p class="acoes"><button class="bt" id="final-novo" type="button">Jogar de novo</button><a class="bt" id="final-espera" href="#lista">Entrar na lista de espera</a></p>
+</dialog>
 <script src="assets/js/site.js" defer></script>
 </body>
 </html>

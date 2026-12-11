@@ -33,22 +33,46 @@
   window.addEventListener('pageshow', () => { envio.disabled = false; envio.textContent = 'Entrar na lista'; });
 
   const PASTA = 'assets/images/jogo/';
-  const SONS = ['pergunta', 'relogio', 'tempo', 'acerto', 'ponto', 'moeda', 'quase', 'erro', 'palpite', 'rival', 'vitoria', 'derrota'];
+  const SONS = ['pergunta', 'relogio', 'tempo', 'acerto', 'ponto', 'moeda', 'quase', 'erro', 'palpite', 'rival', 'vitoria', 'derrota', 'travessura'];
   const sons = {};
-  let audio, volume, mudo = false;
-  const preparaSom = () => {
-    if (!window.AudioContext) return;
-    if (audio) { audio.resume(); return; }
-    audio = new AudioContext();
-    volume = audio.createGain();
-    volume.gain.value = mudo ? 0 : 0.7;
-    volume.connect(audio.destination);
-    SONS.forEach((nome) => {
-      sons[nome] = fetch('assets/sounds/' + nome + '.mp3')
-        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
-        .then((b) => audio.decodeAudioData(b))
-        .catch(() => null);
+  const LACO = [20.571406, 75.428531];
+  let audio, volume, musica, mudo = false, altura = 0.45, pedida = false;
+  try { mudo = localStorage.getItem('som') === 'desligado'; } catch {}
+  const busca = (nome) => fetch('assets/sounds/' + nome + '.mp3')
+    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+    .then((b) => audio.decodeAudioData(b))
+    .catch(() => null);
+  const tocaTema = () => {
+    if (pedida || navigator.connection?.saveData) return;
+    pedida = true;
+    busca('tema').then((som) => {
+      if (!som) { pedida = false; return; }
+      const fonte = audio.createBufferSource();
+      musica = audio.createGain();
+      musica.gain.value = 0;
+      musica.gain.setTargetAtTime(altura, audio.currentTime, 0.6);
+      fonte.buffer = som;
+      fonte.loop = true;
+      [fonte.loopStart, fonte.loopEnd] = LACO;
+      fonte.connect(musica).connect(volume);
+      fonte.start();
     });
+  };
+  const poeAltura = (a) => {
+    altura = a;
+    if (musica) musica.gain.setTargetAtTime(a, audio.currentTime, 0.4);
+  };
+  const preparaSom = () => {
+    if (!window.AudioContext || mudo) return;
+    if (!audio) {
+      audio = new AudioContext();
+      volume = audio.createGain();
+      volume.gain.value = 0.7;
+      volume.connect(audio.destination);
+      SONS.forEach((nome) => { sons[nome] = busca(nome); });
+    }
+    if (audio.state !== 'running') audio.resume().catch(() => {});
+    tocaTema();
   };
   const toca = (nome, espera = 0) => {
     if (!audio || mudo || document.hidden) return;
@@ -61,17 +85,36 @@
       fonte.start(audio.currentTime + espera);
     });
   };
+  const mostraSom = () => {
+    const rotulo = mudo ? 'Ligar som' : 'Desligar som';
+    el('j-som').classList.toggle('mudo', mudo);
+    el('j-som').setAttribute('aria-label', rotulo);
+    el('j-som').title = rotulo;
+  };
   el('j-som').hidden = !window.AudioContext;
+  mostraSom();
   el('j-som').addEventListener('click', () => {
     mudo = !mudo;
-    if (volume) volume.gain.value = mudo ? 0 : 0.7;
-    el('j-som').textContent = mudo ? 'Ligar som' : 'Desligar som';
+    try { localStorage.setItem('som', mudo ? 'desligado' : 'ligado'); } catch {}
+    mostraSom();
+    preparaSom();
+    if (!audio) return;
+    volume.gain.setTargetAtTime(mudo ? 0 : 0.7, audio.currentTime, 0.06);
+    setTimeout(() => { if (mudo) audio.suspend(); }, 300);
+  });
+  ['pointerup', 'click', 'keydown'].forEach((tipo) => window.addEventListener(tipo, (e) => {
+    if (e.target.closest?.('#j-som')) return;
+    preparaSom();
+  }));
+  document.addEventListener('visibilitychange', () => {
+    if (!audio) return;
+    if (document.hidden) audio.suspend(); else if (!mudo) audio.resume();
   });
 
   const Q = [
-    ['Qual é o maior planeta do Sistema Solar?', ['Júpiter'], ['Saturno', 'Netuno']],
-    ['Que ave é símbolo da sabedoria?', ['Coruja'], ['Águia', 'Pavão']],
-    ['Quem escreveu Dom Casmurro?', ['Machado de Assis', 'Machado'], ['José de Alencar', 'Eça de Queirós']],
+    ['Qual é o maior planeta do Sistema Solar?', ['Júpiter'], ['Saturno', 'Netuno'], 'Qual é o planeta mais quente do Sistema Solar?'],
+    ['Que ave é símbolo da sabedoria?', ['Coruja'], ['Águia', 'Pavão'], 'Que ave é símbolo da paz?'],
+    ['Quem escreveu Dom Casmurro?', ['Machado de Assis', 'Machado'], ['José de Alencar', 'Eça de Queirós'], 'Quem escreveu O Cortiço?'],
   ];
   const limpa = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ').trim().replace(/^(o|a|os|as) /, '').replace(/\s+/g, ' ');
   const dist = (a, b) => {
@@ -88,7 +131,7 @@
     return Math.max(0, dist(palpite, x) - tol);
   }));
 
-  let fase = 'parado', n = 0, fim = 0, primeiro = 0, acertos = {}, robos = [], ultimo = '', mostrado, olhos, relogio;
+  let fase = 'parado', n = 0, fim = 0, primeiro = 0, acertos = {}, robos = [], ultimo = '', mostrado, olhos, relogio, preso = false, deve = false, avisado = false;
   let pontos = { Você: 0, Bia: 0, Caio: 0 };
   const blocos = Array.from({ length: 30 }, (_, i) => {
     const a = (i / 30) * Math.PI * 2 - Math.PI / 2, b = document.createElement('i');
@@ -116,7 +159,7 @@
     if (s === mostrado) return;
     mostrado = s;
     el('j-num').textContent = s;
-    if (fase === 'aberta' && s >= 1 && s <= 5 && !acertos['Você']) toca('relogio');
+    if (fase === 'aberta' && s >= 1 && s <= 5 && !acertos['Você'] && !preso) toca('relogio');
     const off = 30 - Math.round((s / total) * 30);
     blocos.forEach((b, i) => b.classList.toggle('off', i < off));
     el('j-num').parentElement.classList.toggle('quente', s <= 5 && fase === 'aberta');
@@ -142,21 +185,40 @@
     if (quem === 'Você') { festa(g); el('j-palpite').placeholder = 'Você já acertou'; toca(g === 3 ? 'acerto' : 'ponto'); for (let i = 0; i < g; i++) toca('moeda', 0.35 + i * 0.12); } else toca('rival');
     fala(quem + ' acertou! +' + g, true);
     placar();
-    if (Object.keys(acertos).length === 3) fecha();
+    confere();
+  };
+  const confere = () => { if (Object.keys(pontos).every((q) => acertos[q] || (preso && q === 'Você'))) fecha(); };
+  const pune = (gesto) => {
+    if (preso || avisado) return;
+    avisado = true;
+    const acertou = acertos['Você'];
+    deve = !!acertou && n + 1 < Q.length;
+    fala('Grok viu você ' + gesto + '. ' + (!acertou ? 'Você perdeu a rodada.' : deve ? 'Você perdeu a próxima rodada.' : 'Dessa vez, passa.'), true);
+    toca('travessura');
+    if (acertou) return;
+    preso = true;
+    el('j-palpite').disabled = true;
+    if (gesto === 'copiar') el('j-palpite').value = '';
+    el('j-palpite').placeholder = 'Você perdeu a rodada';
+    el('j-botao').disabled = true;
+    confere();
   };
   const abre = () => {
     fase = 'aberta'; primeiro = 0; acertos = {}; fim = Date.now() + 30000; mostrado = null;
+    preso = deve; deve = false; avisado = false;
     apaga();
     toca('pergunta');
+    poeAltura(0.2);
     el('j-log').replaceChildren();
     el('j-rotulo').textContent = 'Pergunta ' + (n + 1) + ' de ' + Q.length;
     el('j-pergunta').textContent = Q[n][0];
-    el('j-palpite').disabled = false;
+    el('j-palpite').disabled = preso;
     el('j-palpite').value = '';
-    el('j-palpite').placeholder = 'Sua resposta';
+    el('j-palpite').placeholder = preso ? 'Você perdeu a rodada' : 'Sua resposta';
     el('j-palpite').focus({ preventScroll: true });
     el('j-botao').textContent = 'Enviar';
-    el('j-botao').disabled = false;
+    el('j-botao').disabled = preso;
+    if (preso) fala('Grok: você está fora desta rodada.', true);
     const vez = n;
     robos = ['Bia', 'Caio'].flatMap((quem, i) => {
       const t = 9000 + Math.random() * 13000, lista = [[Date.now() + t / 2, () => { fala(quem + ': ' + Q[vez][2][i]); toca('palpite'); }]];
@@ -174,11 +236,63 @@
     el('j-palpite').placeholder = n + 1 < Q.length ? 'Próxima pergunta já vem' : 'Fim do treino';
     el('j-botao').disabled = true;
   };
+  const junta = (nomes) => nomes.length > 1 ? nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1] : nomes[0];
+  const resumo = (lista) => {
+    const meus = pontos['Você'], lideres = lista.filter((l) => l.pos === 1).map((l) => l.quem);
+    const eu = lista.find((l) => l.quem === 'Você'), iguais = lista.filter((l) => l.pos === eu.pos).map((l) => l.quem);
+    const soma = meus + (meus === 1 ? ' ponto' : ' pontos');
+    if (!lista[0].p) return ['Ninguém pontuou', 'Grok levou a melhor sobre vocês três.'];
+    if (eu.pos === 1) return iguais.length > 1 ? ['Empate!', junta(iguais) + ' dividem o primeiro lugar, com ' + soma + '.'] : ['Você venceu!', 'Com ' + soma + ', você já garantiu o respeito de Grok.'];
+    return [junta(lideres) + (lideres.length > 1 ? ' venceram' : ' venceu'), !meus ? 'Desta vez você não marcou pontos, mas dá para tentar de novo.' : iguais.length > 1 ? junta(iguais) + ' empataram em segundo, com ' + soma + '.' : 'Você ficou em ' + (eu.pos === 2 ? 'segundo' : 'terceiro') + ', com ' + soma + '.'];
+  };
+  const final = el('final');
+  const revela = (ganhou) => {
+    const todos = Object.entries(pontos).sort((a, b) => b[1] - a[1]);
+    const lista = todos.map(([quem, p]) => ({ quem, p, pos: todos.findIndex(([, q]) => q === p) + 1 }));
+    const [titulo, recado] = resumo(lista);
+    el('final-t').textContent = titulo;
+    el('final-m').textContent = recado;
+    el('final-coruja').src = PASTA + 'coruja-' + (ganhou ? 'feliz' : 'normal') + '.png';
+    const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const casas = lista.map(({ quem, p, pos }, i) => {
+      const li = document.createElement('li'), lugar = document.createElement('span'), nome = document.createElement('strong'), m = new Image(16, 16), num = document.createElement('b'), dito = document.createElement('span');
+      lugar.className = 'lugar'; lugar.textContent = pos + 'º';
+      nome.textContent = quem;
+      m.src = PASTA + 'moeda.png'; m.alt = '';
+      num.textContent = calmo ? p : 0; num.setAttribute('aria-hidden', 'true');
+      dito.className = 'so-leitor'; dito.textContent = p + (p === 1 ? ' ponto' : ' pontos');
+      if (quem === 'Você') li.className = 'voce';
+      li.style.animationDelay = (lista.length - 1 - i) * 0.4 + 's';
+      li.append(lugar, nome, m, num, dito);
+      return { li, num, p, i };
+    });
+    el('final-lista').replaceChildren(...casas.map((c) => c.li));
+    el('j-botao').focus({ preventScroll: true });
+    final.showModal();
+    el('final-t').focus({ preventScroll: true });
+    if (calmo) return;
+    let passo = 0;
+    const conta = setInterval(() => {
+      passo++;
+      casas.forEach(({ num, p, i }) => { num.textContent = Math.max(0, Math.min(p, passo - 3 - (casas.length - 1 - i) * 5)); });
+      if (passo > 25) clearInterval(conta);
+    }, 80);
+  };
+  el('final-x').addEventListener('click', () => final.close());
+  el('final-espera').addEventListener('click', () => final.close());
+  el('final-novo').addEventListener('click', () => {
+    final.close();
+    el('j-form').scrollIntoView({ block: 'nearest' });
+    el('j-form').requestSubmit();
+  });
+
   const acaba = () => {
+    const ganhou = pontos['Você'] > 0 && pontos['Você'] >= Math.max(pontos.Bia, pontos.Caio);
     fase = 'parado'; n = 0; clearInterval(relogio); apaga(); rosto('feliz'); mostrado = null; pinta(30, 30);
-    toca(pontos['Você'] && pontos['Você'] >= Math.max(pontos.Bia, pontos.Caio) ? 'vitoria' : 'derrota');
+    toca(ganhou ? 'vitoria' : 'derrota');
+    setTimeout(() => { if (fase === 'parado') poeAltura(0.45); }, 3500);
     el('j-rotulo').textContent = 'Placar final';
-    el('j-pergunta').textContent = 'Você fez ' + pontos['Você'] + ' de 9 pontos. Na estreia, os rivais serão de verdade.';
+    el('j-pergunta').textContent = 'Você fez ' + pontos['Você'] + ' de 9 pontos. Na estreia, os rivais serão pessoas de verdade.';
     el('j-palpite').placeholder = 'Aperte De novo';
     el('j-botao').textContent = 'De novo';
     el('j-botao').disabled = false;
@@ -187,6 +301,7 @@
     el('j-fim').replaceChildren('Quer jogar na estreia? ', a, '.');
     el('j-fim').hidden = false;
     if (window.gtag) gtag('event', 'treino_concluido', { pontos: pontos['Você'] });
+    if (final.showModal && !form.contains(document.activeElement)) revela(ganhou);
   };
   const bate = () => {
     const agora = Date.now();
@@ -207,6 +322,7 @@
     preparaSom();
     if (fase === 'parado') {
       pontos = { Você: 0, Bia: 0, Caio: 0 };
+      deve = false;
       el('j-fim').hidden = true;
       placar(); abre();
       relogio = setInterval(bate, 100);
@@ -223,5 +339,31 @@
   el('j-palpite').addEventListener('keydown', (e) => {
     if (e.key === 'ArrowUp' && ultimo) { e.preventDefault(); e.target.value = ultimo; }
   });
+  const caixa = document.querySelector('.pergunta');
+  const alcanca = () => {
+    const s = getSelection();
+    if (!s.rangeCount) return false;
+    const r = s.getRangeAt(0).cloneRange(), c = document.createRange();
+    c.selectNodeContents(caixa);
+    if (!r.intersectsNode(caixa)) return false;
+    if (r.compareBoundaryPoints(Range.START_TO_START, c) < 0) r.setStart(c.startContainer, c.startOffset);
+    if (r.compareBoundaryPoints(Range.END_TO_END, c) > 0) r.setEnd(c.endContainer, c.endOffset);
+    return r.toString().trim() !== '';
+  };
+  ['copy', 'cut'].forEach((tipo) => document.addEventListener(tipo, (e) => {
+    if (fase !== 'aberta' || e.target.closest?.('input, select') || !alcanca()) return;
+    e.preventDefault();
+    e.clipboardData.setData('text/plain', Q[n][3]);
+    pune('copiar');
+  }));
+  ['paste', 'drop'].forEach((tipo) => el('j-palpite').addEventListener(tipo, (e) => {
+    if (fase !== 'aberta' || preso) return;
+    e.preventDefault();
+    if (!(e.clipboardData || e.dataTransfer).getData('text/plain')) return;
+    const frase = 'eu ia colar, mas a coruja viu';
+    e.target.value = frase;
+    if (!avisado) fala('Você: ' + frase);
+    pune('colar');
+  }));
   placar();
 })();
