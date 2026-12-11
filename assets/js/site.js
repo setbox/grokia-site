@@ -396,6 +396,7 @@
       deve = false;
       el('j-fim').hidden = true;
       placar(); abre();
+      el('jogo').scrollIntoView({ block: 'start' });
       relogio = setInterval(bate, 100);
       if (window.gtag) gtag('event', 'treino_iniciado');
       return;
