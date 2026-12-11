@@ -37,7 +37,7 @@ p{margin:0;text-wrap:pretty}
 .palco{grid-area:o;position:relative;justify-self:center}.palco .coruja{width:156px}
 .mais{position:absolute;right:-30px;top:0;font:600 72px/1 var(--px);color:var(--ouro);text-shadow:4px 4px 0 #4a2410}
 .mais:not(:empty){animation:mais .7s steps(8)}
-.moeda{position:absolute;left:42%;top:40%;width:40px;height:auto;animation:pula 1.5s cubic-bezier(.3,.6,.6,1) 3 both}
+.moeda{position:absolute;left:42%;top:40%;width:40px;height:auto;animation:pula 1.5s cubic-bezier(.3,.6,.6,1) both}
 .pergunta{grid-area:q;min-height:200px;display:flex;flex-direction:column;justify-content:center;gap:10px}
 .pergunta>*{padding:0 10px}.pergunta p{font-size:27px;line-height:1.3;font-weight:700}
 .rotulo{font:500 18px/1.2 var(--px);color:var(--menta)}

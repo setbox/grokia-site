@@ -206,11 +206,11 @@
   };
   const festa = (g) => {
     el('j-mais').textContent = '+' + g;
-    el('j-moedas').replaceChildren(...Array.from({ length: 8 }, (_, i) => {
+    el('j-moedas').replaceChildren(...Array.from({ length: g }, (_, i) => {
       const m = new Image(16, 16);
       m.src = PASTA + 'moeda.png'; m.alt = ''; m.className = 'moeda';
-      m.style.setProperty('--x', (i - 3.5) * 24 + 'px');
-      m.style.animationDelay = i * 0.07 + 's';
+      m.style.setProperty('--x', (i - (g - 1) / 2) * 40 + 'px');
+      m.style.animationDelay = i * 0.12 + 's';
       return m;
     }));
   };
@@ -222,7 +222,7 @@
     if (!primeiro) { primeiro = agora; fim = Math.min(fim, agora + 20000); }
     acertos[quem] = g;
     pontos[quem] += g;
-    if (quem === 'Você') { festa(g); el('j-palpite').placeholder = 'Você já acertou'; toca(g === 3 ? 'acerto' : 'ponto'); for (let i = 0; i < g; i++) toca('moeda', 0.35 + i * 0.12); } else toca('rival');
+    if (quem === 'Você') { festa(g); el('j-palpite').value = ''; el('j-palpite').disabled = true; el('j-botao').disabled = true; el('j-palpite').placeholder = 'Acertou! Aguarde'; toca(g === 3 ? 'acerto' : 'ponto'); for (let i = 0; i < g; i++) toca('moeda', 0.35 + i * 0.12); } else toca('rival');
     fala(quem + ' acertou! +' + g, true);
     placar();
     confere();
