@@ -33,6 +33,41 @@
   window.addEventListener('pageshow', () => { envio.disabled = false; envio.textContent = 'Entrar na lista'; });
 
   const PASTA = 'assets/images/jogo/';
+  const SONS = ['pergunta', 'relogio', 'tempo', 'acerto', 'ponto', 'moeda', 'quase', 'erro', 'palpite', 'rival', 'vitoria', 'derrota'];
+  const sons = {};
+  let audio, volume, mudo = false;
+  const preparaSom = () => {
+    if (!window.AudioContext) return;
+    if (audio) { audio.resume(); return; }
+    audio = new AudioContext();
+    volume = audio.createGain();
+    volume.gain.value = mudo ? 0 : 0.7;
+    volume.connect(audio.destination);
+    SONS.forEach((nome) => {
+      sons[nome] = fetch('assets/sounds/' + nome + '.mp3')
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+        .then((b) => audio.decodeAudioData(b))
+        .catch(() => null);
+    });
+  };
+  const toca = (nome, espera = 0) => {
+    if (!audio || mudo || document.hidden) return;
+    const pedido = performance.now();
+    sons[nome].then((som) => {
+      if (!som || mudo || performance.now() - pedido > 800) return;
+      const fonte = audio.createBufferSource();
+      fonte.buffer = som;
+      fonte.connect(volume);
+      fonte.start(audio.currentTime + espera);
+    });
+  };
+  el('j-som').hidden = !window.AudioContext;
+  el('j-som').addEventListener('click', () => {
+    mudo = !mudo;
+    if (volume) volume.gain.value = mudo ? 0 : 0.7;
+    el('j-som').textContent = mudo ? 'Ligar som' : 'Desligar som';
+  });
+
   const Q = [
     ['Qual é o maior planeta do Sistema Solar?', ['Júpiter'], ['Saturno', 'Netuno']],
     ['Que ave é símbolo da sabedoria?', ['Coruja'], ['Águia', 'Pavão']],
@@ -81,6 +116,7 @@
     if (s === mostrado) return;
     mostrado = s;
     el('j-num').textContent = s;
+    if (fase === 'aberta' && s >= 1 && s <= 5 && !acertos['Você']) toca('relogio');
     const off = 30 - Math.round((s / total) * 30);
     blocos.forEach((b, i) => b.classList.toggle('off', i < off));
     el('j-num').parentElement.classList.toggle('quente', s <= 5 && fase === 'aberta');
@@ -103,7 +139,7 @@
     if (!primeiro) { primeiro = agora; fim = Math.min(fim, agora + 20000); }
     acertos[quem] = g;
     pontos[quem] += g;
-    if (quem === 'Você') { festa(g); el('j-palpite').placeholder = 'Você já acertou'; }
+    if (quem === 'Você') { festa(g); el('j-palpite').placeholder = 'Você já acertou'; toca(g === 3 ? 'acerto' : 'ponto'); for (let i = 0; i < g; i++) toca('moeda', 0.35 + i * 0.12); } else toca('rival');
     fala(quem + ' acertou! +' + g, true);
     placar();
     if (Object.keys(acertos).length === 3) fecha();
@@ -111,6 +147,7 @@
   const abre = () => {
     fase = 'aberta'; primeiro = 0; acertos = {}; fim = Date.now() + 30000; mostrado = null;
     apaga();
+    toca('pergunta');
     el('j-log').replaceChildren();
     el('j-rotulo').textContent = 'Pergunta ' + (n + 1) + ' de ' + Q.length;
     el('j-pergunta').textContent = Q[n][0];
@@ -122,13 +159,15 @@
     el('j-botao').disabled = false;
     const vez = n;
     robos = ['Bia', 'Caio'].flatMap((quem, i) => {
-      const t = 9000 + Math.random() * 13000, lista = [[Date.now() + t / 2, () => fala(quem + ': ' + Q[vez][2][i])]];
+      const t = 9000 + Math.random() * 13000, lista = [[Date.now() + t / 2, () => { fala(quem + ': ' + Q[vez][2][i]); toca('palpite'); }]];
       return Math.random() < 0.8 ? [...lista, [Date.now() + t, () => acerta(quem)]] : lista;
     });
   };
   const fecha = () => {
     if (fase !== 'aberta') return;
-    fase = 'resultado'; robos = []; fim = Date.now() + 5000; mostrado = null;
+    fase = 'resultado'; robos = [];
+    if (!primeiro) toca('tempo');
+    fim = Date.now() + 5000; mostrado = null;
     fala('Resposta: ' + Q[n][1][0], true);
     el('j-palpite').disabled = true;
     el('j-palpite').value = '';
@@ -137,6 +176,7 @@
   };
   const acaba = () => {
     fase = 'parado'; n = 0; clearInterval(relogio); apaga(); rosto('feliz'); mostrado = null; pinta(30, 30);
+    toca(pontos['Você'] && pontos['Você'] >= Math.max(pontos.Bia, pontos.Caio) ? 'vitoria' : 'derrota');
     el('j-rotulo').textContent = 'Placar final';
     el('j-pergunta').textContent = 'Você fez ' + pontos['Você'] + ' de 9 pontos. Na estreia, os rivais serão de verdade.';
     el('j-palpite').placeholder = 'Aperte De novo';
@@ -164,6 +204,7 @@
 
   el('j-form').addEventListener('submit', (e) => {
     e.preventDefault();
+    preparaSom();
     if (fase === 'parado') {
       pontos = { Você: 0, Bia: 0, Caio: 0 };
       el('j-fim').hidden = true;
@@ -177,7 +218,7 @@
     campo.value = ''; ultimo = texto;
     if (acertos['Você']) return;
     const d = falta(g, n);
-    if (!d) acerta('Você'); else { fala('Você: ' + texto); if (d <= 1) fala('Grok: quase!', true); }
+    if (!d) acerta('Você'); else { fala('Você: ' + texto); toca(d <= 1 ? 'quase' : 'erro'); if (d <= 1) fala('Grok: quase!', true); }
   });
   el('j-palpite').addEventListener('keydown', (e) => {
     if (e.key === 'ArrowUp' && ultimo) { e.preventDefault(); e.target.value = ultimo; }

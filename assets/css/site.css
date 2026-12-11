@@ -32,6 +32,7 @@ p{margin:0;text-wrap:pretty}
 .espaco{background:var(--noite) url(../images/jogo/mapa.png) center/cover;image-rendering:pixelated;padding:72px 0 100px}
 .espaco h2,.sub,.fim,.planetas strong{text-shadow:2px 2px var(--noite),-2px -2px var(--noite),2px -2px var(--noite),-2px 2px var(--noite)}
 .sub{margin-top:10px;max-width:60ch}
+.som{min-width:190px;min-height:44px;margin-top:14px;border-width:12px;border-image-width:12px;padding:0 6px 2px;font-size:18px}.som[hidden]{display:none}
 .jogo{display:grid;grid-template-columns:200px minmax(0,1fr) 200px;grid-template-areas:"o q r" "f f f" "p p l";gap:20px;align-items:center;margin-top:24px}
 .palco{grid-area:o;position:relative;justify-self:center}.palco .coruja{width:156px}
 .mais{position:absolute;right:-30px;top:0;font:600 72px/1 var(--px);color:var(--ouro);text-shadow:4px 4px 0 #4a2410}
