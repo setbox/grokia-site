@@ -155,8 +155,9 @@
     }
     return p[b.length];
   };
+  const folga = (x, ajuste) => ajuste ?? (/\d/.test(x) ? 0 : x.length >= 10 ? 2 : x.length >= 5 ? 1 : 0);
   const falta = (palpite, n) => Math.min(...Q[n][1].map((r) => {
-    const x = limpa(r), tol = x.length >= 10 ? 2 : x.length >= 5 ? 1 : 0;
+    const x = limpa(r), tol = folga(x, Q[n][4]?.tolerancia);
     return Math.max(0, dist(palpite, x) - tol);
   }));
 
@@ -304,7 +305,7 @@
     fala('Resposta: ' + Q[n][1][0], true);
     el('j-palpite').disabled = true;
     el('j-palpite').value = '';
-    el('j-palpite').placeholder = n + 1 < Q.length ? 'Próxima pergunta já vem' : 'Fim do treino';
+    el('j-palpite').placeholder = n + 1 < Q.length ? 'A próxima pergunta já vem' : 'Fim do treino';
     el('j-botao').disabled = true;
   };
   const junta = (nomes) => nomes.length > 1 ? nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1] : nomes[0];
