@@ -124,13 +124,14 @@
       abertura.classList.add('sai');
       const fim = () => { document.documentElement.classList.remove('abrir'); el('conteudo').focus({ preventScroll: true }); };
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) fim(); else abertura.addEventListener('animationend', fim, { once: true });
+      if (window.medir) medir();
       if (window.gtag) gtag('event', 'abertura');
     };
-    abertura.addEventListener('click', entra);
+    abertura.addEventListener('click', (e) => { if (!e.target.closest('a')) entra(); });
     window.addEventListener('keydown', (e) => {
       if (['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
       if (e.key === 'Escape') e.preventDefault();
-      if (e.target === el('abertura-entra') && (e.key === 'Enter' || e.key === ' ')) return;
+      if ((e.target === el('abertura-entra') || e.target.closest?.('a')) && (e.key === 'Enter' || e.key === ' ')) return;
       entra();
     });
   }

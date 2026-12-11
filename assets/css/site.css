@@ -102,6 +102,9 @@ input:disabled{background:#c9c6ad;border-color:#a98a4a;opacity:1}
 .abertura-marca{font:600 clamp(44px,min(13vw,17vh),140px)/1 var(--px);letter-spacing:.08em;color:var(--ouro);text-shadow:6px 6px 0 #4a2410}
 #abertura-entra{margin-top:12px;font-size:26px;min-height:64px;padding:0 20px 3px;animation:pisca 1.2s steps(1) infinite}
 #abertura-entra:focus-visible{animation:none}
+.abertura-aviso{max-width:46ch;margin:4px 0 0;font-size:15px;line-height:1.5;color:var(--creme);text-shadow:2px 2px 0 var(--noite)}
+.abertura-aviso a{color:var(--ouro);text-underline-offset:3px}
+@media(max-height:460px){.abertura .coruja{width:56px}.abertura-marca{font-size:40px}.abertura-centro{gap:8px;padding:12px}#abertura-entra{margin-top:4px;min-height:52px;font-size:20px}.abertura-aviso{font-size:13px}}
 @media(max-width:560px){#abertura-entra{font-size:20px;min-height:56px;white-space:nowrap}}
 @keyframes sai{to{transform:translateY(-100%)}}
 @keyframes pisca{50%{opacity:.35}}
