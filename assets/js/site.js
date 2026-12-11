@@ -170,10 +170,21 @@
     return b;
   });
 
+  const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fala = (texto, ok) => {
     const li = document.createElement('li');
-    li.textContent = texto;
     if (ok) li.className = 'ok';
+    if (texto.startsWith('Grok') && !calmo()) {
+      const visto = document.createElement('span'), lido = document.createElement('span');
+      visto.setAttribute('aria-hidden', 'true');
+      lido.className = 'so-leitor'; lido.textContent = texto;
+      li.append(visto, lido);
+      let i = 0;
+      const escreve = setInterval(() => {
+        visto.textContent = texto.slice(0, ++i);
+        if (i >= texto.length) { clearInterval(escreve); li.classList.add('dito'); }
+      }, 35);
+    } else li.textContent = texto;
     el('j-log').append(li);
     while (el('j-log').children.length > 6) el('j-log').firstChild.remove();
   };
@@ -232,6 +243,34 @@
     el('j-botao').disabled = true;
     confere();
   };
+  let mosaicoVez;
+  const mosaico = (troca) => {
+    const caixa = document.querySelector('.pergunta'), passos = ['m4', 'm8', 'm12', 'm16', '', 'm16', 'm12', 'm8', 'm4', null];
+    clearInterval(mosaicoVez);
+    caixa.classList.remove('m4', 'm8', 'm12', 'm16');
+    if (calmo()) { troca(); return; }
+    let i = 0;
+    mosaicoVez = setInterval(() => {
+      const p = passos[i++];
+      caixa.classList.remove('m4', 'm8', 'm12', 'm16');
+      if (p === '') { troca(); caixa.classList.add('m16'); } else if (p) caixa.classList.add(p); else clearInterval(mosaicoVez);
+    }, 45);
+  };
+  const iris = (alvo, meio) => {
+    if (calmo()) { meio(); return; }
+    const r = alvo.getBoundingClientRect(), ve = r.bottom > 0 && r.top < innerHeight;
+    const x = ve ? r.left + r.width / 2 : innerWidth / 2, y = ve ? r.top + r.height / 2 : innerHeight / 2;
+    const d = 2 * Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const c = document.createElement('div');
+    c.className = 'iris';
+    c.style.cssText = `left:${x}px;top:${y}px;--d:${d}px`;
+    document.body.append(c);
+    setTimeout(() => {
+      meio();
+      c.classList.add('abre');
+      c.addEventListener('animationend', () => c.remove(), { once: true });
+    }, 800);
+  };
   const abre = () => {
     fase = 'aberta'; primeiro = 0; acertos = {}; fim = Date.now() + 30000; mostrado = null;
     preso = deve; deve = false; avisado = false;
@@ -239,8 +278,11 @@
     toca('pergunta');
     poeAltura(0.2);
     el('j-log').replaceChildren();
-    el('j-rotulo').textContent = 'Pergunta ' + (n + 1) + ' de ' + Q.length;
-    el('j-pergunta').textContent = Q[n][0];
+    const vez0 = n;
+    mosaico(() => {
+      el('j-rotulo').textContent = 'Pergunta ' + (vez0 + 1) + ' de ' + Q.length;
+      el('j-pergunta').textContent = Q[vez0][0];
+    });
     el('j-palpite').disabled = preso;
     el('j-palpite').value = '';
     el('j-palpite').placeholder = preso ? 'Você perdeu a rodada' : 'Sua resposta';
@@ -282,13 +324,13 @@
     el('final-t').textContent = titulo;
     el('final-m').textContent = recado;
     el('final-coruja').src = PASTA + 'coruja-' + (ganhou ? 'feliz' : 'normal') + '.png';
-    const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const quieto = calmo();
     const casas = lista.map(({ quem, p, pos }, i) => {
       const li = document.createElement('li'), lugar = document.createElement('span'), nome = document.createElement('strong'), m = new Image(16, 16), num = document.createElement('b'), dito = document.createElement('span');
       lugar.className = 'lugar'; lugar.textContent = pos + 'º';
       nome.textContent = quem;
       m.src = PASTA + 'moeda.png'; m.alt = '';
-      num.textContent = calmo ? p : 0; num.setAttribute('aria-hidden', 'true');
+      num.textContent = quieto ? p : 0; num.setAttribute('aria-hidden', 'true');
       dito.className = 'so-leitor'; dito.textContent = p + (p === 1 ? ' ponto' : ' pontos');
       if (quem === 'Você') li.className = 'voce';
       li.style.animationDelay = (lista.length - 1 - i) * 0.4 + 's';
@@ -299,7 +341,7 @@
     el('j-botao').focus({ preventScroll: true });
     final.showModal();
     el('final-t').focus({ preventScroll: true });
-    if (calmo) return;
+    if (quieto) return;
     let passo = 0;
     const conta = setInterval(() => {
       passo++;
@@ -330,7 +372,7 @@
     el('j-fim').replaceChildren('Quer jogar na estreia? ', a, '.');
     el('j-fim').hidden = false;
     if (window.gtag) gtag('event', 'treino_concluido', { pontos: pontos['Você'] });
-    if (final.showModal && !form.contains(document.activeElement)) revela(ganhou);
+    if (final.showModal && !form.contains(document.activeElement)) iris(el('j-coruja'), () => { if (fase === 'parado') revela(ganhou); });
   };
   const bate = () => {
     const agora = Date.now();
