@@ -62,6 +62,11 @@
     altura = a;
     if (musica) musica.gain.setTargetAtTime(a, audio.currentTime, 0.4);
   };
+  const desperta = () => {
+    if (audio.state !== 'running' || mudo) return;
+    if (!sons.pergunta) SONS.forEach((nome) => { sons[nome] = busca(nome); });
+    tocaTema();
+  };
   const preparaSom = () => {
     if (!window.AudioContext || mudo) return;
     if (!audio) {
@@ -69,13 +74,13 @@
       volume = audio.createGain();
       volume.gain.value = 0.7;
       volume.connect(audio.destination);
-      SONS.forEach((nome) => { sons[nome] = busca(nome); });
+      audio.addEventListener('statechange', desperta);
     }
     if (audio.state !== 'running') audio.resume().catch(() => {});
-    tocaTema();
+    desperta();
   };
   const toca = (nome, espera = 0) => {
-    if (!audio || mudo || document.hidden) return;
+    if (!audio || mudo || document.hidden || !sons[nome]) return;
     const pedido = performance.now();
     sons[nome].then((som) => {
       if (!som || mudo || performance.now() - pedido > 800) return;
@@ -106,6 +111,7 @@
     if (e.target.closest?.('#j-som')) return;
     preparaSom();
   }));
+  preparaSom();
   document.addEventListener('visibilitychange', () => {
     if (!audio) return;
     if (document.hidden) audio.suspend(); else if (!mudo) audio.resume();
