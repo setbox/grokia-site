@@ -24,6 +24,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Pixelify+Sans:wght@400..700&display=swap">
   <link rel="stylesheet" href="assets/css/site.css">
+  <script>try{if(!location.hash&&!location.search&&!sessionStorage.getItem('abertura')&&localStorage.getItem('som')!=='desligado')document.documentElement.classList.add('abrir')}catch(e){}</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-84KJJ10G49"></script>
   <script>
   window.dataLayer = window.dataLayer || [];
@@ -40,6 +41,15 @@
   </script>
 </head>
 <body>
+<div class="abertura" id="abertura">
+  <div class="cena" aria-hidden="true"><i class="ceu"></i><i class="longe"></i><i class="perto"></i></div>
+  <div class="abertura-centro">
+    <img class="coruja" src="assets/images/jogo/coruja-normal.png" width="52" height="74" alt="">
+    <p class="abertura-marca" aria-label="Grokia">GROK/A</p>
+    <button class="bt" id="abertura-entra" type="button">Aperte para começar</button>
+    <button class="liga" id="abertura-mudo" type="button">Entrar sem som</button>
+  </div>
+</div>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <header class="topo"><a class="marca" href="/" aria-label="Grokia, início">GROK/A</a><div class="topo-acoes"><button class="som" id="j-som" type="button" aria-label="Desligar som" title="Desligar som" hidden><svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M2 6h3v-1h1v-1h1v-1h2v10h-2v-1h-1v-1h-1v-1H2z"/><path class="onda" d="M11 6h1v4h-1zM13 4h1v8h-1z"/><path class="xis" d="M11 6h1v1h-1zM12 7h1v1h-1zM13 8h1v1h-1zM14 7h1v1h-1zM15 6h1v1h-1zM12 9h1v1h-1zM11 10h1v1h-1zM14 9h1v1h-1zM15 10h1v1h-1z"/></svg></button><a class="bt" href="#lista">Lista de espera</a></div></header>
 <main id="conteudo" tabindex="-1">

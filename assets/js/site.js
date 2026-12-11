@@ -108,10 +108,34 @@
     setTimeout(() => { if (mudo) audio.suspend(); }, 300);
   });
   ['pointerup', 'click', 'keydown'].forEach((tipo) => window.addEventListener(tipo, (e) => {
-    if (e.target.closest?.('#j-som')) return;
+    if (document.documentElement.classList.contains('abrir') || e.target.closest?.('#j-som')) return;
     preparaSom();
   }));
   preparaSom();
+  const abertura = el('abertura');
+  if (document.documentElement.classList.contains('abrir')) {
+    const fora = [...document.body.children].filter((n) => n !== abertura && n.tagName !== 'SCRIPT');
+    fora.forEach((n) => { n.inert = true; });
+    el('abertura-entra').focus();
+    const entra = (semSom) => {
+      if (!document.documentElement.classList.contains('abrir') || abertura.classList.contains('sai')) return;
+      fora.forEach((n) => { n.inert = false; });
+      if (semSom && !mudo) el('j-som').click(); else preparaSom();
+      try { sessionStorage.setItem('abertura', '1'); } catch {}
+      abertura.classList.add('sai');
+      const fim = () => { document.documentElement.classList.remove('abrir'); el('conteudo').focus({ preventScroll: true }); };
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) fim(); else abertura.addEventListener('animationend', fim, { once: true });
+      if (window.gtag) gtag('event', 'abertura', { som: !mudo });
+    };
+    el('abertura-mudo').addEventListener('click', (e) => { e.stopPropagation(); entra(true); });
+    abertura.addEventListener('click', () => entra(false));
+    window.addEventListener('keydown', (e) => {
+      if (['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key) || e.target === el('abertura-mudo')) return;
+      if (e.key === 'Escape') { e.preventDefault(); entra(false); return; }
+      if (e.target === el('abertura-entra') && (e.key === 'Enter' || e.key === ' ')) return;
+      entra(false);
+    });
+  }
   document.addEventListener('visibilitychange', () => {
     if (!audio) return;
     if (document.hidden) audio.suspend(); else if (!mudo) audio.resume();
