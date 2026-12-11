@@ -20,7 +20,17 @@
     const faltas = erro.split(',').map((c) => nomes[c]).filter(Boolean);
     el('aviso').textContent = faltas.length ? 'Confira ' + faltas.join(', ') + ' e envie de novo.' : 'Não deu para enviar. Tente de novo.';
     el('aviso').hidden = false;
+    const campos = { nome: 'name', email: 'email', interesse: 'interest', organizacao: 'organization', autorizacao: 'consent' };
+    erro.split(',').filter((c) => campos[c]).forEach((c) => {
+      const campo = form.elements[campos[c]];
+      campo.setAttribute('aria-invalid', 'true');
+      campo.addEventListener('input', () => campo.removeAttribute('aria-invalid'), { once: true });
+    });
   }
+
+  const envio = form.querySelector('[type=submit]');
+  form.addEventListener('submit', () => { envio.disabled = true; envio.textContent = 'Enviando...'; });
+  window.addEventListener('pageshow', () => { envio.disabled = false; envio.textContent = 'Entrar na lista'; });
 
   const PASTA = 'assets/images/jogo/';
   const Q = [
@@ -93,7 +103,7 @@
     if (!primeiro) { primeiro = agora; fim = Math.min(fim, agora + 20000); }
     acertos[quem] = g;
     pontos[quem] += g;
-    if (quem === 'Você') festa(g);
+    if (quem === 'Você') { festa(g); el('j-palpite').placeholder = 'Você já acertou'; }
     fala(quem + ' acertou! +' + g, true);
     placar();
     if (Object.keys(acertos).length === 3) fecha();
@@ -109,6 +119,7 @@
     el('j-palpite').placeholder = 'Sua resposta';
     el('j-palpite').focus({ preventScroll: true });
     el('j-botao').textContent = 'Enviar';
+    el('j-botao').disabled = false;
     const vez = n;
     robos = ['Bia', 'Caio'].flatMap((quem, i) => {
       const t = 9000 + Math.random() * 13000, lista = [[Date.now() + t / 2, () => fala(quem + ': ' + Q[vez][2][i])]];
@@ -120,13 +131,17 @@
     fase = 'resultado'; robos = []; fim = Date.now() + 5000; mostrado = null;
     fala('Resposta: ' + Q[n][1][0], true);
     el('j-palpite').disabled = true;
+    el('j-palpite').value = '';
+    el('j-palpite').placeholder = n + 1 < Q.length ? 'Próxima pergunta já vem' : 'Fim do treino';
+    el('j-botao').disabled = true;
   };
   const acaba = () => {
     fase = 'parado'; n = 0; clearInterval(relogio); apaga(); rosto('feliz'); mostrado = null; pinta(30, 30);
     el('j-rotulo').textContent = 'Placar final';
     el('j-pergunta').textContent = 'Você fez ' + pontos['Você'] + ' de 9 pontos. Na estreia, os rivais serão de verdade.';
-    el('j-palpite').placeholder = 'Aperte Jogar';
+    el('j-palpite').placeholder = 'Aperte De novo';
     el('j-botao').textContent = 'De novo';
+    el('j-botao').disabled = false;
     const a = document.createElement('a');
     a.href = '#lista'; a.textContent = 'Entre na lista de espera';
     el('j-fim').replaceChildren('Quer jogar na estreia? ', a, '.');
@@ -151,6 +166,7 @@
     e.preventDefault();
     if (fase === 'parado') {
       pontos = { Você: 0, Bia: 0, Caio: 0 };
+      el('j-fim').hidden = true;
       placar(); abre();
       relogio = setInterval(bate, 100);
       if (window.gtag) gtag('event', 'treino_iniciado');
@@ -161,7 +177,7 @@
     campo.value = ''; ultimo = texto;
     if (acertos['Você']) return;
     const d = falta(g, n);
-    if (!d) acerta('Você'); else { fala('Você: ' + texto); if (d <= 1) fala('Coruja: quase!', true); }
+    if (!d) acerta('Você'); else { fala('Você: ' + texto); if (d <= 1) fala('Grok: quase!', true); }
   });
   el('j-palpite').addEventListener('keydown', (e) => {
     if (e.key === 'ArrowUp' && ultimo) { e.preventDefault(); e.target.value = ultimo; }

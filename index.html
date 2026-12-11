@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Grokia: a coruja extraterrestre quer saber o que você sabe</title>
-  <meta name="description" content="Um jogo de perguntas ao vivo, no navegador, para jogar com todo mundo ao mesmo tempo. Treine com a coruja e entre na lista de espera.">
+  <title>Grokia: a coruja Grok quer saber o que você sabe</title>
+  <meta name="description" content="Um jogo de perguntas ao vivo, no navegador, para jogar com todo mundo ao mesmo tempo. Treine com a coruja Grok e entre na lista de espera.">
   <link rel="canonical" href="https://grokia.com/">
   <meta name="theme-color" content="#061422">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="Grokia">
-  <meta property="og:title" content="Grokia: a coruja extraterrestre quer saber o que você sabe">
-  <meta property="og:description" content="Um jogo de perguntas ao vivo, no navegador, para jogar com todo mundo ao mesmo tempo. Treine com a coruja e entre na lista de espera.">
+  <meta property="og:title" content="Grokia: a coruja Grok quer saber o que você sabe">
+  <meta property="og:description" content="Um jogo de perguntas ao vivo, no navegador, para jogar com todo mundo ao mesmo tempo. Treine com a coruja Grok e entre na lista de espera.">
   <meta property="og:url" content="https://grokia.com/">
   <meta property="og:image" content="https://grokia.com/assets/images/og.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -38,27 +38,28 @@
   </script>
 </head>
 <body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <header class="topo"><a class="marca" href="/" aria-label="Grokia, início">GROK/A</a><a class="bt" href="#lista">Lista de espera</a></header>
-<main>
+<main id="conteudo" tabindex="-1">
 <section class="abre">
   <div class="cena" aria-hidden="true"><i class="ceu"></i><i class="longe"></i><i class="perto"></i></div>
   <div class="dentro">
     <div class="cx fala">
-      <h1>Ela veio de longe para descobrir o que você sabe.</h1>
-      <p>Grokia é um jogo de perguntas ao vivo, no navegador. Todo mundo recebe a mesma pergunta, na mesma hora. São 30 segundos para responder.</p>
-      <p class="acoes"><a class="bt" href="#jogar">Treinar com a coruja</a><a class="liga" href="#lista">Entrar na lista de espera</a></p>
+      <h1>Grok veio de longe para descobrir o que você sabe.</h1>
+      <p>Grokia é um jogo de perguntas ao vivo que roda no navegador. A pergunta aparece para todo mundo ao mesmo tempo, e vocês têm 30 segundos para acertar.</p>
+      <p class="acoes"><a class="bt" href="#jogar">Treinar com Grok</a><a class="liga" href="#lista">Entrar na lista de espera</a></p>
     </div>
-    <img class="coruja grande" src="assets/images/jogo/coruja-normal.png" width="52" height="74" alt="Coruja extraterrestre do Grokia">
+    <img class="coruja grande" src="assets/images/jogo/coruja-normal.png" width="52" height="74" alt="Grok, a coruja extraterrestre">
   </div>
 </section>
 
 <section class="espaco" id="jogar" aria-labelledby="jogar-t">
   <div class="dentro">
     <h2 id="jogar-t">Treine enquanto espera</h2>
-    <p class="sub">Três perguntas contra Bia e Caio, dois robôs de treino. No jogo de verdade, serão pessoas.</p>
+    <p class="sub">São três perguntas contra a Bia e o Caio, que são robôs. No jogo você vai enfrentar gente de verdade.</p>
     <div class="jogo" id="jogo">
       <div class="palco"><img class="coruja" id="j-coruja" src="assets/images/jogo/coruja-normal.png" width="52" height="74" alt=""><span id="j-mais" class="mais" aria-hidden="true"></span><span id="j-moedas" aria-hidden="true"></span></div>
-      <div class="cx pergunta"><span class="rotulo" id="j-rotulo">A coruja pergunta</span><p id="j-pergunta">Pronto? Você tem 30 segundos por pergunta.</p></div>
+      <div class="cx pergunta" aria-live="polite"><span class="rotulo" id="j-rotulo">Grok pergunta</span><p id="j-pergunta">Pronto? Você tem 30 segundos por pergunta.</p></div>
       <div class="relogio" role="timer" aria-label="Tempo restante"><span id="j-blocos" aria-hidden="true"></span><b id="j-num">30</b></div>
       <div class="cx palpites"><ul id="j-log" aria-live="polite"><li>Palpites aparecem aqui.</li></ul></div>
       <div class="cx placar"><span class="rotulo">Placar</span><dl id="j-placar"></dl></div>
@@ -70,35 +71,35 @@
 
 <section class="regras" aria-labelledby="regras-t">
   <div class="dentro">
-    <h2 id="regras-t">Pensou rápido, ganhou</h2>
+    <h2 id="regras-t">Quem responde antes ganha mais pontos</h2>
     <dl>
-      <div><dt><img src="assets/images/jogo/moeda.png" width="16" height="16" alt=""><img src="assets/images/jogo/moeda.png" width="16" height="16" alt=""><img src="assets/images/jogo/moeda.png" width="16" height="16" alt=""><span class="so-leitor">3 pontos</span></dt><dd>Para quem acertar primeiro. Internet lenta? Quem chega até 1 segundo depois também leva 3.</dd></div>
-      <div><dt><img src="assets/images/jogo/moeda.png" width="16" height="16" alt=""><span class="so-leitor">1 ponto</span></dt><dd>Para todos que acertarem depois. Errou? Tente de novo até o tempo acabar.</dd></div>
+      <div><dt><img src="assets/images/jogo/moeda.png" width="16" height="16" alt=""><img src="assets/images/jogo/moeda.png" width="16" height="16" alt=""><img src="assets/images/jogo/moeda.png" width="16" height="16" alt=""><span>3 pontos</span></dt><dd>O primeiro a acertar leva 3 pontos, e quem acertar até 1 segundo depois dele também, para ninguém perder por causa da internet.</dd></div>
+      <div><dt><img src="assets/images/jogo/moeda.png" width="16" height="16" alt=""><span>1 ponto</span></dt><dd>Quem acertar depois disso leva 1 ponto. Pode chutar quantas vezes quiser até o tempo acabar.</dd></div>
     </dl>
   </div>
 </section>
 
 <section class="espaco mapa" aria-labelledby="mapa-t">
   <div class="dentro">
-    <h2 id="mapa-t">Cada planeta, um assunto</h2>
-    <p class="sub">A viagem começa por quatro.</p>
+    <h2 id="mapa-t">Escolha um planeta para jogar</h2>
+    <p class="sub">No começo serão quatro, cada um com um assunto.</p>
     <ul class="planetas">
-      <li><img src="assets/images/jogo/p-geral.png" width="116" height="116" alt="" loading="lazy"><strong>Geral</strong></li>
-      <li><img src="assets/images/jogo/p-geo.png" width="116" height="116" alt="" loading="lazy"><strong>Geografia e História</strong></li>
-      <li><img src="assets/images/jogo/p-cine.png" width="116" height="116" alt="" loading="lazy"><strong>Cinema, Música e TV</strong></li>
-      <li><img src="assets/images/jogo/p-esp.png" width="116" height="116" alt="" loading="lazy"><strong>Esportes</strong></li>
+      <li><img src="assets/images/jogo/p-geral.png" width="116" height="116" alt="" loading="lazy"><strong>Planeta da Cultura Geral</strong></li>
+      <li><img src="assets/images/jogo/p-geo.png" width="116" height="116" alt="" loading="lazy"><strong>Planeta da Geografia e História</strong></li>
+      <li><img src="assets/images/jogo/p-cine.png" width="116" height="116" alt="" loading="lazy"><strong>Planeta do Cinema, Música e TV</strong></li>
+      <li><img src="assets/images/jogo/p-esp.png" width="116" height="116" alt="" loading="lazy"><strong>Planeta dos Esportes</strong></li>
     </ul>
-    <div class="cx escola"><div><h3>Um planeta só da sua turma</h3><p>Escolas, empresas e comunidades vão poder criar salas próprias, com as próprias perguntas.</p></div><a class="bt" href="#lista" data-interesse="school">Quero uma sala</a></div>
+    <div class="cx escola"><div><h3>Um planeta só da sua turma</h3><p>Sua escola, empresa ou comunidade vai poder criar uma sala, como o Planeta da Biologia ou o Planeta da Matemática, e escrever as perguntas dela.</p></div><a class="bt" href="#lista" data-interesse="school">Quero uma sala</a></div>
   </div>
 </section>
 
 <section class="embarque" id="lista" aria-labelledby="lista-t">
   <div class="cena" aria-hidden="true"><i class="ceu"></i><i class="longe"></i><i class="perto"></i></div>
   <div class="dentro">
-    <img class="coruja grande" src="assets/images/jogo/coruja-normal.png" width="52" height="74" alt="Coruja extraterrestre do Grokia">
+    <img class="coruja grande" src="assets/images/jogo/coruja-normal.png" width="52" height="74" alt="">
     <form class="cx" id="lista-form" action="https://crm.setbox.com.br/api/leads/grokia" method="post">
       <h2 id="lista-t">Reserve seu lugar na nave</h2>
-      <p>Estamos construindo o jogo. Deixe seu e-mail e avisamos quando abrir.</p>
+      <p>O jogo ainda está em construção. Deixe seu e-mail que a gente avisa quando abrir.</p>
       <p class="aviso" id="aviso" role="alert" hidden></p>
       <label><span>Como podemos chamar você?</span><input type="text" name="name" autocomplete="name" required maxlength="160"></label>
       <label><span>Seu e-mail</span><input type="email" name="email" autocomplete="email" required maxlength="160"></label>
